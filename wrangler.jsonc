@@ -1,0 +1,15 @@
+{
+  "name": "fish-audio-tts-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+
+  // Optional production audio cache & runtime config storage.
+  // Run: npx wrangler kv namespace create AUDIO_CACHE
+  // Then uncomment the block below and paste your generated namespace id.
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "AUDIO_CACHE",
+  //     "id": "paste-your-production-kv-namespace-id-here"
+  //   }
+  // ]
+}
