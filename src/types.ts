@@ -23,6 +23,7 @@ export interface VoiceProfile {
 export interface RuntimeConfig {
   defaultModel: FishModel;
   allowModelOverride: boolean;
+  audioTtlSeconds: number;
   voices: VoiceProfile[];
   updatedAt?: string;
 }
@@ -37,4 +38,5 @@ export interface StoredAudioMeta {
   model: string;
   createdAt: string;
   sizeBytes: number;
+  ttlSeconds?: number;
 }

@@ -20,7 +20,7 @@
   - 校验前会忽略 `[laugh]`、`[sigh]`、`(whisper)` 等 Fish Audio 控制标签
 - **Material 3 Expressive `/admin` 设置面板**
   - Android 16 / Material You 风格明暗主题
-  - 动态修改全局默认模型、模型 override 策略和声线列表，写入 KV 后热生效
+  - 动态修改全局默认模型、模型 override 策略、音频云端保留时长和声线列表，写入 KV 后热生效
   - 支持 Fish Audio 链接识别、声线编辑、自定义壁纸上传、主题色和在线 AB 试听
 - **MCP Apps 内嵌播放器 + HTTPS 播放页双保险**
   - `speak` 工具返回 `ui://fish-tts/player` 所需的 `structuredContent`
@@ -28,7 +28,7 @@
   - 即使客户端不支持 MCP Apps，用户也可以打开普通网页播放
 - **Cloudflare Workers 免费部署**
   - 不需要传统服务器
-  - 可选绑定 KV，获得跨 isolate 的 1 小时音频缓存
+  - 可选绑定 KV，获得跨 isolate 的可配置音频缓存（1 小时 / 24 小时 / 7 天 / 30 天 / 永久保留）
   - 未绑定 KV 时也能运行，使用 isolate 本地内存缓存（最多 20 条）
 - **可选 MCP 访问令牌**
   - 设置 `MCP_AUTH_TOKEN` 后，可用 `/mcp/<token>` 或 `Authorization: Bearer <token>` 保护端点
@@ -246,6 +246,7 @@ https://fish-audio-tts-mcp.<your-subdomain>.workers.dev/admin
 - 一键复制 Gemini MCP 地址，并快捷打开 Dev Mode / Custom Connectors
 - 使用 Connected Segmented Buttons 切换全局默认模型（默认 `s2.1-pro-free`）
 - 使用 M3 Switch 控制是否允许 Gemini 在对话中覆盖模型
+- 使用触感 M3 preset pills 设置新音频云端保留时长：`1 小时` / `24 小时` / `7 天` / `30 天` / `永久保留`
 - 添加、编辑、删除声线；配置会写入 `AUDIO_CACHE` KV 并立即热生效
 - 粘贴 Fish Audio 声线链接后自动拉取标题、语言和示例台词
 - 为每条声线设置 Material You 主题色和自定义背景图（外链或本地上传到 `/bg/<voiceId>`）
@@ -420,9 +421,9 @@ npx wrangler deploy
 
 这不是 Worker 本身能解决的问题。
 
-### Q3：为什么音频链接约 1 小时后过期？
+### Q3：为什么音频链接默认约 1 小时后过期？
 
-为了保护隐私并控制存储成本，音频缓存 TTL 固定为 3600 秒。过期后 `/play/:id` 会显示不存在或已过期，回到 Gemini 重新调用 `speak` 即可。
+为了保护隐私并控制存储成本，音频缓存 TTL 默认为 3600 秒。可以在 `/admin` 的「音频云端保留时长」中改为 `24 小时`、`7 天`、`30 天` 或 `永久保留`；新设置会应用于之后生成的音频。过期后 `/play/:id` 会显示不存在或已过期，回到 Gemini 重新调用 `speak` 即可。
 
 ### Q4：不绑定 KV 能不能用？
 

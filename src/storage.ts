@@ -1,6 +1,6 @@
 import type { Env, StoredAudioMeta } from "./types";
 
-const AUDIO_TTL_SECONDS = 3600;
+const DEFAULT_AUDIO_TTL_SECONDS = 3600;
 const MEMORY_LIMIT = 20;
 
 interface MemoryEntry {
@@ -36,19 +36,27 @@ export async function saveAudio(
   id: string,
   bytes: ArrayBuffer,
   meta: StoredAudioMeta,
+  ttlSeconds = DEFAULT_AUDIO_TTL_SECONDS,
 ): Promise<void> {
   if (env.AUDIO_CACHE) {
-    await Promise.all([
-      env.AUDIO_CACHE.put(`audio:${id}`, bytes, { expirationTtl: AUDIO_TTL_SECONDS }),
-      env.AUDIO_CACHE.put(`meta:${id}`, JSON.stringify(meta), { expirationTtl: AUDIO_TTL_SECONDS }),
-    ]);
+    if (ttlSeconds === 0) {
+      await Promise.all([
+        env.AUDIO_CACHE.put(`audio:${id}`, bytes),
+        env.AUDIO_CACHE.put(`meta:${id}`, JSON.stringify(meta)),
+      ]);
+    } else {
+      await Promise.all([
+        env.AUDIO_CACHE.put(`audio:${id}`, bytes, { expirationTtl: ttlSeconds }),
+        env.AUDIO_CACHE.put(`meta:${id}`, JSON.stringify(meta), { expirationTtl: ttlSeconds }),
+      ]);
+    }
     return;
   }
 
   memoryStore.set(id, {
     bytes,
     meta,
-    expiresAt: Date.now() + AUDIO_TTL_SECONDS * 1000,
+    expiresAt: ttlSeconds === 0 ? Number.POSITIVE_INFINITY : Date.now() + ttlSeconds * 1000,
   });
   pruneMemoryStore();
 }

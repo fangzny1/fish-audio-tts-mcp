@@ -198,6 +198,14 @@ function sanitizeThemeColor(value: string | undefined): string {
   return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#A6264E";
 }
 
+export function formatRetentionLabel(ttlSeconds?: number): string {
+  if (ttlSeconds === 0) return "音频永久保存";
+  if (ttlSeconds === undefined || ttlSeconds === 3600) return "音频缓存约 1 小时";
+  if (ttlSeconds % 86400 === 0) return `音频保留约 ${ttlSeconds / 86400} 天`;
+  if (ttlSeconds % 3600 === 0) return `音频保留约 ${ttlSeconds / 3600} 小时`;
+  return `音频保留约 ${Math.round(ttlSeconds / 60)} 分钟`;
+}
+
 export function renderStandalonePlayerHtml(
   meta: StoredAudioMeta,
   audioUrl: string,
@@ -208,6 +216,7 @@ export function renderStandalonePlayerHtml(
   const spokenText = escapeHtml(meta.spokenText);
   const translation = escapeHtml(meta.translation ?? "");
   const model = escapeHtml(meta.model);
+  const retentionLabel = escapeHtml(formatRetentionLabel(meta.ttlSeconds));
   const safeAudioUrl = escapeHtml(audioUrl);
   const seed = sanitizeThemeColor(options.themeColor);
   const backgroundImageUrl = sanitizeVisualUrl(options.backgroundImageUrl);
@@ -313,7 +322,7 @@ export function renderStandalonePlayerHtml(
         </div>
       </div>
       <div class="controls"><button class="control-pill" id="back5" type="button">−5s</button><button class="control-pill" id="forward5" type="button">+5s</button><button class="control-pill" id="speedButton" type="button">1.0×</button><button class="control-pill" id="loopButton" type="button">循环</button><a class="control-pill" href="${safeAudioUrl}" download="fish-audio-tts.mp3">下载 MP3</a></div>
-      <div class="meta">Android 16 Material You Now Playing · 音频缓存约 1 小时</div>
+      <div class="meta">Android 16 Material You Now Playing · ${retentionLabel}</div>
     </section>
   </div>
   <script>

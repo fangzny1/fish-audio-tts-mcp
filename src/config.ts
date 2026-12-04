@@ -15,6 +15,7 @@ function cloneDefaultConfig(): RuntimeConfig {
   return {
     defaultModel: "s2.1-pro-free",
     allowModelOverride: true,
+    audioTtlSeconds: 3600,
     voices: DEFAULT_VOICES.map((voice) => ({ ...voice, aliases: [...voice.aliases] })),
   };
 }
@@ -106,6 +107,15 @@ export function validateAndNormalizeConfig(input: unknown): RuntimeConfig {
     throw new Error("voices must be a non-empty array");
   }
 
+  let audioTtlSeconds = 3600;
+  if (input.audioTtlSeconds !== undefined && input.audioTtlSeconds !== null) {
+    const value = input.audioTtlSeconds;
+    if (typeof value !== "number" || !Number.isInteger(value) || !(value === 0 || (value >= 60 && value <= 31536000))) {
+      throw new Error("audioTtlSeconds must be 0 for permanent retention or an integer between 60 and 31536000 seconds");
+    }
+    audioTtlSeconds = value;
+  }
+
   const voices = input.voices.map((voice, index) => normalizeVoice(voice, index));
   const seen = new Set<string>();
   for (const voice of voices) {
@@ -118,6 +128,7 @@ export function validateAndNormalizeConfig(input: unknown): RuntimeConfig {
   return {
     defaultModel,
     allowModelOverride: input.allowModelOverride,
+    audioTtlSeconds,
     voices,
     ...(typeof input.updatedAt === "string" ? { updatedAt: input.updatedAt } : {}),
   };

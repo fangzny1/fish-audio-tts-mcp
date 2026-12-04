@@ -251,8 +251,9 @@ Rules for every speak call:
           model: effectiveModel,
           createdAt: new Date().toISOString(),
           sizeBytes: bytes.byteLength,
+          ttlSeconds: config.audioTtlSeconds,
         };
-        await saveAudio(env, id, bytes, meta);
+        await saveAudio(env, id, bytes, meta, config.audioTtlSeconds);
 
         const audioUrl = `${origin}/audio/${id}.mp3`;
         const playerUrl = `${origin}/play/${id}`;

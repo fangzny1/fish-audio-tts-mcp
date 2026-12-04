@@ -213,6 +213,7 @@ export function renderAdminHtml(origin: string, flags: AdminFlags): string {
           <h2>默认合成模型</h2>
           <div class="segmented" id="modelSegments"></div>
           <div class="switch-row"><div><strong>允许 Gemini 对话时自行切换模型</strong><div class="muted">关闭后始终强制执行声线/全局默认模型</div></div><label class="switch"><input id="allowOverrideInput" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></label></div>
+          <div style="margin-top:16px"><h3>音频云端保留时长</h3><div class="segmented" id="ttlSegments"></div><p class="muted" style="font-size:12px;margin:8px 0 0">新合成音频将按此时长保留；永久/长期保留会占用 KV 空间（Cloudflare 免费额度 1 GB，约可存 6,500+ 条短音频）。</p></div>
           <div class="row"><button class="filled-button" id="saveModelBtn" type="button">保存模型设置</button><button class="danger-button" id="resetConfigBtn" type="button">恢复默认</button></div>
         </article>
 
@@ -272,6 +273,13 @@ export function renderAdminHtml(origin: string, flags: AdminFlags): string {
       var THEME_KEY = "fish_audio_admin_theme";
       var state = { config: null, editingIndex: -1 };
       var models = ["s2.1-pro-free", "s3-pro-free", "s3-pro"];
+      var ttlOptions = [
+        { value: 3600, label: "1 小时" },
+        { value: 86400, label: "24 小时" },
+        { value: 604800, label: "7 天" },
+        { value: 2592000, label: "30 天" },
+        { value: 0, label: "永久保留" }
+      ];
       var labels = {
         "s2.1-pro-free": "s2.1-pro-free（推荐·角色声线）",
         "s3-pro-free": "s3-pro-free（新版免费）",
@@ -303,7 +311,13 @@ export function renderAdminHtml(origin: string, flags: AdminFlags): string {
 
       function renderModelSegments() {
         $("modelSegments").innerHTML = models.map(function(model){ return '<button type="button" class="segment' + (state.config.defaultModel === model ? ' active' : '') + '" data-model="' + model + '">' + labels[model] + '</button>'; }).join("");
-        Array.prototype.forEach.call(document.querySelectorAll(".segment"), function(btn){ btn.onclick = function(){ state.config.defaultModel = btn.dataset.model; renderAll(); }; });
+        Array.prototype.forEach.call(document.querySelectorAll("#modelSegments .segment"), function(btn){ btn.onclick = function(){ state.config.defaultModel = btn.dataset.model; renderAll(); }; });
+      }
+
+      function renderTtlSegments() {
+        if (typeof state.config.audioTtlSeconds !== "number") state.config.audioTtlSeconds = 3600;
+        $("ttlSegments").innerHTML = ttlOptions.map(function(option){ return '<button type="button" class="segment' + (state.config.audioTtlSeconds === option.value ? ' active' : '') + '" data-ttl="' + option.value + '">' + option.label + '</button>'; }).join("");
+        Array.prototype.forEach.call(document.querySelectorAll("#ttlSegments .segment"), function(btn){ btn.onclick = function(){ state.config.audioTtlSeconds = Number(btn.dataset.ttl); renderAll(); }; });
       }
 
       function renderVoices() {
@@ -344,6 +358,7 @@ export function renderAdminHtml(origin: string, flags: AdminFlags): string {
         $("voiceCountChip").textContent = state.config.voices.length + " 条声线";
         $("allowOverrideInput").checked = Boolean(state.config.allowModelOverride);
         renderModelSegments();
+        renderTtlSegments();
         renderVoices();
         renderTestVoices();
         updateMcpUrl();

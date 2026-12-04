@@ -169,8 +169,9 @@ async function handleTestSpeak(request: Request, env: Env, origin: string): Prom
     model: effectiveModel,
     createdAt: new Date().toISOString(),
     sizeBytes: bytes.byteLength,
+    ttlSeconds: config.audioTtlSeconds,
   };
-  await saveAudio(env, id, bytes, meta);
+  await saveAudio(env, id, bytes, meta, config.audioTtlSeconds);
 
   return json({
     ok: true,
@@ -204,6 +205,7 @@ export default {
         service: "fish-audio-tts-mcp",
         defaultModel: config.defaultModel,
         allowModelOverride: config.allowModelOverride,
+        audioTtlSeconds: config.audioTtlSeconds,
         voices: config.voices.map((voice) => voice.id),
         kvBound: Boolean(env.AUDIO_CACHE),
       });
